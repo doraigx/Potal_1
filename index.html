@@ -9142,29 +9142,29 @@
             });
           }
           if (pointsBox) {
+            // フォーカスが移動した時は開いているツールチップを閉じる
+            if (eqhPointsLayer) {
+              eqhPointsLayer.eachLayer(layer => {
+                if (typeof layer.closeTooltip === 'function') layer.closeTooltip();
+              });
+            }
+            if (eqhMarkersLayer) {
+              eqhMarkersLayer.eachLayer(layer => {
+                if (typeof layer.closeTooltip === 'function') layer.closeTooltip();
+              });
+            }
+
             pointsBox.querySelectorAll('.eqh-point-item').forEach(row => {
               row.addEventListener('click', async () => {
+                // 別の地域へフォーカス移動する際も直前のツールチップを閉じる
+                if (eqhPointsLayer) {
+                  eqhPointsLayer.eachLayer(layer => {
+                    if (typeof layer.closeTooltip === 'function') layer.closeTooltip();
+                  });
+                }
                 const coords = await geocodeShakePoint(row.dataset.pref, row.dataset.addr);
                 if (eqhMap && coords) {
                   eqhMap.setView(coords, 9, { animate: true });
-                  // 該当観測点マーカーを探してツールチップ（ホバー状態）を開く
-                  if (eqhPointsLayer) {
-                    let bestMk = null;
-                    let bestDist = Infinity;
-                    eqhPointsLayer.eachLayer(layer => {
-                      if (typeof layer.getLatLng === 'function') {
-                        const ll = layer.getLatLng();
-                        const dist = Math.hypot(ll.lat - coords[0], ll.lng - coords[1]);
-                        if (dist < bestDist) {
-                          bestDist = dist;
-                          bestMk = layer;
-                        }
-                      }
-                    });
-                    if (bestMk && typeof bestMk.openTooltip === 'function') {
-                      setTimeout(() => bestMk.openTooltip(), 150);
-                    }
-                  }
                 }
               });
             });
