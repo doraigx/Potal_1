@@ -653,12 +653,11 @@
       font-size: 0.82rem;
       line-height: 1.4;
       cursor: pointer;
-      transition: transform 0.12s, box-shadow 0.15s;
-      border: 1px solid transparent;
+      transition: box-shadow 0.15s, border-color 0.15s, background-color 0.15s;
+      border: 2px solid transparent;
     }
 
     .eqh-list-card:hover {
-      transform: translateY(-1px);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     }
 
@@ -826,19 +825,7 @@
       background: rgba(33, 150, 243, 0.14);
     }
 
-    .eqh-list-card .ac-parent {
-      margin-top: 6px;
-      padding: 4px 8px;
-      font-size: 0.76rem;
-    }
 
-    .eqh-list-card .ac-child {
-      margin-top: 5px;
-      padding: 6px 8px;
-      font-size: 0.78rem;
-      max-height: 150px;
-      overflow-y: auto;
-    }
 
     html[data-theme="dark"] #eqh-map-container .leaflet-tile-pane,
     html[data-theme="ocean"] #eqh-map-container .leaflet-tile-pane,
@@ -8894,7 +8881,7 @@
       });
       mapRo.observe(mapEl);
 
-      // --- 歴代地震アーカイブモーダル（P2P地震情報データベース＋複数ページ取得＋時間スライダー＋個別フォーカス＆各地震度表示） ---
+      // --- 歴代地震アーカイブモーダル（P2P地震情報データベース＋各地の震度マップ反映＋個別フォーカス） ---
       const eqhModal = document.getElementById('eq-history-modal');
       const eqhOpenBtns = [
         document.getElementById('eq-map-more-btn'),
@@ -8925,7 +8912,52 @@
       let eqhNextOffset = 0;
       let eqhHasMore = false;
       let eqhFetchSeq = 0;
+      let eqhFocusSeq = 0;
       let eqhRawMap = new Map();
+
+      // 都道府県フォールバック座標（国土地理院ジオコーダ補完用）
+      const PREF_COORDS = {
+        "北海道":[43.06,141.35],"青森県":[40.82,140.74],"岩手県":[39.70,141.15],"宮城県":[38.27,140.87],
+        "秋田県":[39.72,140.10],"山形県":[38.24,140.36],"福島県":[37.75,140.47],"茨城県":[36.34,140.45],
+        "栃木県":[36.57,139.88],"群馬県":[36.39,139.06],"埼玉県":[35.86,139.65],"千葉県":[35.61,140.12],
+        "東京都":[35.69,139.69],"神奈川県":[35.45,139.64],"新潟県":[37.90,139.02],"富山県":[36.70,137.21],
+        "石川県":[36.59,136.63],"福井県":[36.07,136.22],"山梨県":[35.66,138.57],"長野県":[36.65,138.18],
+        "岐阜県":[35.39,136.72],"静岡県":[34.98,138.38],"愛知県":[35.18,136.91],"三重県":[34.73,136.51],
+        "滋賀県":[35.00,135.87],"京都府":[35.02,135.76],"大阪府":[34.69,135.50],"兵庫県":[34.69,135.18],
+        "奈良県":[34.69,135.83],"和歌山県":[34.23,135.17],"鳥取県":[35.50,134.24],"島根県":[35.47,133.05],
+        "岡山県":[34.66,133.93],"広島県":[34.40,132.46],"山口県":[34.19,131.47],"徳島県":[34.07,134.56],
+        "香川県":[34.34,134.04],"愛媛県":[33.84,132.77],"高知県":[33.56,133.53],"福岡県":[33.61,130.42],
+        "佐賀県":[33.25,130.30],"長崎県":[32.74,129.87],"熊本県":[32.79,130.74],"大分県":[33.24,131.61],
+        "宮崎県":[31.91,131.42],"鹿児島県":[31.56,130.56],"沖縄県":[26.21,127.68]
+      };
+      const pointGeoCache = new Map();
+
+      async function geocodeShakePoint(pref, addr) {
+        const cleanAddr = (addr || '').replace(/[＊*]/g, '').trim();
+        const key = `${pref}_${cleanAddr}`;
+        if (pointGeoCache.has(key)) return pointGeoCache.get(key);
+
+        // APIに直接座標があればそれを使う
+        const query = `${pref}${cleanAddr}`;
+        try {
+          const res = await fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(query)}`);
+          if (res.ok) {
+            const list = await res.json();
+            if (Array.isArray(list) && list.length > 0 && list[0].geometry && Array.isArray(list[0].geometry.coordinates)) {
+              const [lon, lat] = list[0].geometry.coordinates;
+              if (typeof lat === 'number' && typeof lon === 'number') {
+                const coords = [lat, lon];
+                pointGeoCache.set(key, coords);
+                return coords;
+              }
+            }
+          }
+        } catch (e) {}
+
+        const fallback = PREF_COORDS[pref] || null;
+        if (fallback) pointGeoCache.set(key, fallback);
+        return fallback;
+      }
 
       function fmtDateInput(d) {
         const y = d.getFullYear();
@@ -8958,9 +8990,78 @@
         if (eqhPlayBtn) eqhPlayBtn.textContent = '▶ 再生';
       }
 
+      async function plotShakePointsOnMap(points, epicenterLatLng, shouldZoom, seqId) {
+        if (!eqhPointsLayer) return;
+        eqhPointsLayer.clearLayers();
+
+        const boundsLatLngs = [epicenterLatLng];
+        if (!Array.isArray(points) || points.length === 0) {
+          if (eqhMap && shouldZoom) {
+            eqhMap.setView(epicenterLatLng, 7, { animate: true });
+          }
+          return;
+        }
+
+        // 上位最大45地点まで並列ジオコーディングして地図に描画（API負荷を抑えつつ高速表示）
+        const targetPoints = points.slice(0, 45);
+        const resolvedList = await Promise.all(
+          targetPoints.map(async (pi) => {
+            if (typeof pi.lat === 'number' && typeof pi.lon === 'number' && pi.lat > 0 && pi.lon > 0) {
+              return { pi, coords: [pi.lat, pi.lon] };
+            }
+            const coords = await geocodeShakePoint(pi.pref, pi.addr);
+            return { pi, coords };
+          })
+        );
+
+        if (seqId !== eqhFocusSeq) return;
+
+        // 同一座標が重なる場合はわずかにずらして見やすくする
+        const usedCoordCount = new Map();
+        resolvedList.forEach(({ pi, coords }) => {
+          if (!coords) return;
+          const cKey = `${coords[0].toFixed(3)}_${coords[1].toFixed(3)}`;
+          const dup = usedCoordCount.get(cKey) || 0;
+          usedCoordCount.set(cKey, dup + 1);
+          const angle = dup * 2.4;
+          const offsetR = dup === 0 ? 0 : 0.025 * Math.ceil(dup / 2);
+          const lat = coords[0] + Math.sin(angle) * offsetR;
+          const lon = coords[1] + Math.cos(angle) * offsetR;
+
+          boundsLatLngs.push([lat, lon]);
+          const pColor = eqScaleColor(pi.scale);
+          const pScale = typeof sindo === 'function' ? sindo(pi.scale) : String(pi.scale);
+
+          const pMarker = L.circleMarker([lat, lon], {
+            radius: 7,
+            fillColor: pColor,
+            color: '#ffffff',
+            weight: 1.5,
+            opacity: 1,
+            fillOpacity: 0.92
+          });
+          // ホバー時のみ表示（重なり防止）
+          pMarker.bindTooltip(
+            `<div class="eq-tooltip"><strong>${pi.pref} ${pi.addr || ''}</strong><br>観測震度: <strong>${pScale}</strong></div>`,
+            { direction: 'top', offset: [0, -6], opacity: 0.96, sticky: false }
+          );
+          pMarker.addTo(eqhPointsLayer);
+        });
+
+        if (eqhMap && shouldZoom) {
+          if (boundsLatLngs.length > 1) {
+            eqhMap.fitBounds(boundsLatLngs, { padding: [32, 32], maxZoom: 8, animate: true });
+          } else {
+            eqhMap.setView(epicenterLatLng, 7, { animate: true });
+          }
+        }
+      }
+
       function focusEqhRecord(idx, shouldZoom = true, autoOpenPoints = false) {
         if (idx < 0 || idx >= eqhRecords.length) return;
         eqhSelectedIdx = idx;
+        const myFocusSeq = ++eqhFocusSeq;
+
         const d = eqhRecords[idx];
         const e = d.earthquake;
         const h = e.hypocenter;
@@ -8977,56 +9078,25 @@
           });
         }
 
-        // マップ上の観測点レイヤーをクリアし、選択した地震の各地震度をマップ上に反映
-        if (eqhPointsLayer) eqhPointsLayer.clearLayers();
-        const boundsLatLngs = [[h.latitude, h.longitude]];
-
-        points.forEach(pi => {
-          if (typeof pi.lat === 'number' && typeof pi.lon === 'number' && pi.lat > 0 && pi.lon > 0) {
-            boundsLatLngs.push([pi.lat, pi.lon]);
-            const pColor = eqScaleColor(pi.scale);
-            const pScale = typeof sindo === 'function' ? sindo(pi.scale) : String(pi.scale);
-            const pMarker = L.circleMarker([pi.lat, pi.lon], {
-              radius: 5,
-              fillColor: pColor,
-              color: '#111111',
-              weight: 1,
-              opacity: 0.95,
-              fillOpacity: 0.88
-            });
-            pMarker.bindTooltip(`<div class="eq-tooltip"><strong>${pi.pref} ${pi.addr || ''}</strong><br>震度: <strong>${pScale}</strong></div>`, {
-              direction: 'top',
-              offset: [0, -4],
-              opacity: 0.95
-            });
-            pMarker.addTo(eqhPointsLayer);
-          }
-        });
-
-        // 震源マーカーの強調＆ツールチップ表示
+        // 震源マーカーの強調更新（ツールチップは強制オープンせずホバー時のみ表示して重なりを防止）
         eqhMarkersByIdx.forEach((mk, i) => {
           if (!mk || !eqhRecords[i]) return;
           const recE = eqhRecords[i].earthquake;
           const isSel = (i === idx);
+          mk.closeTooltip();
           mk.setRadius(eqScaleRadius(recE.maxScale) + (isSel ? 4 : 0));
           mk.setStyle({
-            color: isSel ? '#ffffff' : '#222222',
+            color: isSel ? '#ff1744' : '#222222',
             weight: isSel ? 3 : 1,
-            fillOpacity: isSel ? 1 : 0.65
+            fillOpacity: isSel ? 1 : 0.45
           });
           if (isSel) {
             mk.bringToFront();
-            mk.openTooltip();
           }
         });
 
-        if (eqhMap && shouldZoom) {
-          if (boundsLatLngs.length > 1) {
-            eqhMap.fitBounds(boundsLatLngs, { padding: [36, 36], maxZoom: 8, animate: true });
-          } else {
-            eqhMap.setView([h.latitude, h.longitude], 7, { animate: true });
-          }
-        }
+        // 該当地震の各地の震度を地図上に反映＆フォーカス
+        plotShakePointsOnMap(points, [h.latitude, h.longitude], shouldZoom, myFocusSeq);
 
         // マップ下の選択中地震＆「各地の震度を表示」文字UIを更新
         if (eqhSelectedDetail) {
@@ -9038,9 +9108,8 @@
             points.forEach(pi => {
               const scText = typeof sindo === 'function' ? sindo(pi.scale) : String(pi.scale);
               const badgeClass = typeof scaleBadgeClass === 'function' ? scaleBadgeClass(pi.scale) : 'scale-1';
-              const hasCoord = (typeof pi.lat === 'number' && typeof pi.lon === 'number' && pi.lat > 0 && pi.lon > 0);
               pointsRowsHtml += `
-                <div class="eqh-point-item" ${hasCoord ? `data-lat="${pi.lat}" data-lon="${pi.lon}"` : ''}>
+                <div class="eqh-point-item" data-pref="${pi.pref}" data-addr="${pi.addr || ''}">
                   <span>${pi.pref} ${pi.addr || ''}</span>
                   <span class="scale-badge ${badgeClass}">${scText}</span>
                 </div>`;
@@ -9055,7 +9124,7 @@
                 <button type="button" class="eqh-focus-btn" id="eqh-detail-focus-btn">🎯 地図フォーカス</button>
               </div>
             </div>
-            <div style="font-size:0.74rem; opacity:0.78;">発生時刻: ${timeStr}</div>
+            <div style="font-size:0.74rem; opacity:0.78;">発生時刻: ${timeStr}（地図上の小丸＝観測地点の震度）</div>
             <div id="eqh-detail-points-box" class="eqh-points-list" style="display:${autoOpenPoints ? 'block' : 'none'};">${pointsRowsHtml}</div>
           `;
 
@@ -9078,12 +9147,11 @@
             });
           }
           if (pointsBox) {
-            pointsBox.querySelectorAll('.eqh-point-item[data-lat]').forEach(row => {
-              row.addEventListener('click', () => {
-                const plat = parseFloat(row.dataset.lat);
-                const plon = parseFloat(row.dataset.lon);
-                if (eqhMap && !isNaN(plat) && !isNaN(plon)) {
-                  eqhMap.setView([plat, plon], 9, { animate: true });
+            pointsBox.querySelectorAll('.eqh-point-item').forEach(row => {
+              row.addEventListener('click', async () => {
+                const coords = await geocodeShakePoint(row.dataset.pref, row.dataset.addr);
+                if (eqhMap && coords) {
+                  eqhMap.setView(coords, 9, { animate: true });
                 }
               });
             });
@@ -9127,19 +9195,19 @@
           const marker = L.circleMarker([h.latitude, h.longitude], {
             radius: radius,
             fillColor: color,
-            color: isCurrent ? '#ffffff' : '#222222',
+            color: isCurrent ? '#ff1744' : '#222222',
             weight: isCurrent ? 2.5 : 1,
             opacity: 1,
-            fillOpacity: isCurrent ? 0.96 : 0.72
+            fillOpacity: isCurrent ? 0.95 : 0.55
           });
 
           marker.bindTooltip(`
             <div class="eq-tooltip">
-              <strong>${isCurrent ? '📍 ' : ''}${h.name || '震源不明'}</strong><br>
+              <strong>震源: ${h.name || '不明'}</strong><br>
               最大震度: <strong>${scaleText}</strong> ／ <strong>${magStr}</strong><br>
               深さ: ${depthStr} ／ ${timeStr}
             </div>
-          `, { direction: 'top', offset: [0, -6], opacity: 0.96 });
+          `, { direction: 'top', offset: [0, -6], opacity: 0.96, sticky: false });
 
           marker.on('click', () => {
             focusEqhRecord(i, true, false);
@@ -9149,7 +9217,7 @@
           eqhMarkersByIdx[i] = marker;
         }
 
-        // 右側の地震カード一覧（新しい順に表示・軽量化のため最新200件を描画）
+        // 右側の地震カード一覧（新しい順に表示・軽量化のため最新200件を描画、アコーディオンなし）
         if (eqhListPanel) {
           const frag = document.createDocumentFragment();
           const maxListCount = 200;
@@ -9165,22 +9233,6 @@
             const magStr = (h.magnitude !== undefined && h.magnitude >= 0) ? h.magnitude.toFixed(1) : '-';
             const depthStr = (h.depth !== undefined && h.depth >= 0) ? `${h.depth} km` : '-';
             const timeStr = e.time ? e.time.substring(0, 16) : '不明';
-            const points = Array.isArray(d.points) ? [...d.points].sort((a, b) => b.scale - a.scale) : [];
-
-            let cardPointsHtml = '';
-            if (points.length === 0) {
-              cardPointsHtml = '<div class="point-row">各地の詳細はありません。</div>';
-            } else {
-              points.forEach(pi => {
-                const scText = typeof sindo === 'function' ? sindo(pi.scale) : String(pi.scale);
-                const badgeClass = typeof scaleBadgeClass === 'function' ? scaleBadgeClass(pi.scale) : 'scale-1';
-                cardPointsHtml += `
-                  <div class="point-row" style="display:flex; justify-content:space-between; align-items:center;">
-                    <span>${pi.pref} ${pi.addr || ''}</span>
-                    <span class="scale-badge ${badgeClass}">${scText}</span>
-                  </div>`;
-              });
-            }
 
             const item = document.createElement('div');
             item.className = `eq ${maxClass} eqh-list-card` + (isCurrent ? ' active' : '');
@@ -9192,20 +9244,7 @@
                 <strong>マグニチュード:</strong> ${magStr} ／ <strong>最大震度:</strong> ${scaleText}<br>
                 <strong>深さ:</strong> ${depthStr}
               </div>
-              <div class="eqh-card-points-link" style="display:inline-block; margin-top:5px; padding:3px 8px; border-radius:5px; background:rgba(255,170,100,0.55); font-weight:bold; font-size:0.75rem; cursor:pointer;">各地の震度を表示</div>
-              <div class="eqh-card-points-body" style="display:none; margin-top:5px; padding:6px 8px; border-radius:6px; background:var(--card-bg); max-height:140px; overflow-y:auto;">${cardPointsHtml}</div>
             `;
-
-            const pLink = item.querySelector('.eqh-card-points-link');
-            const pBody = item.querySelector('.eqh-card-points-body');
-            if (pLink && pBody) {
-              pLink.addEventListener('click', (ev) => {
-                ev.stopPropagation();
-                const open = pBody.style.display === 'none';
-                pBody.style.display = open ? 'block' : 'none';
-                focusEqhRecord(i, true, open);
-              });
-            }
 
             item.addEventListener('click', () => {
               focusEqhRecord(i, true, false);
@@ -9224,7 +9263,7 @@
           eqhListPanel.appendChild(frag);
         }
 
-        // スライダー位置の最新地震情報を詳細パネルにも反映（再生中は過度なズームを抑制）
+        // スライダー位置の最新地震情報を地図＆詳細パネルに反映（再生中は過度なズームを抑制）
         focusEqhRecord(idxLimit, !eqhPlayTimer, false);
       }
 
