@@ -363,35 +363,84 @@
       align-items: stretch;
     }
 
+    .eq-actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .eq-buttons {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0;
+    }
+
+    .eq-buttons button {
+      margin-top: 0;
+    }
+
+    .eq-history-launch-btn {
+      width: 100%;
+      background: rgba(33, 150, 243, 0.25);
+      color: var(--text-color);
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      padding: 0.58rem 0;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.92rem;
+      transition: background 0.2s;
+    }
+
+    .eq-history-launch-btn:hover {
+      background: rgba(33, 150, 243, 0.45);
+    }
+
     .widgets .card.is-wide .eq-list-col {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 8px;
       min-width: 0;
     }
 
     .widgets .card.is-wide #result {
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
     .widgets .card.is-wide #result li {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
       margin-bottom: 0;
     }
 
     .widgets .card.is-wide .eq {
-      padding: 0.72rem 0.85rem;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0.65rem 0.85rem;
     }
 
     .widgets .card.is-wide .ac-parent {
-      margin-top: 0.4rem;
-      padding: 0.42rem 0.72rem;
-      font-size: 0.85rem;
+      align-self: flex-start;
+      margin-top: 0.35rem;
+      padding: 0.38rem 0.72rem;
+      font-size: 0.84rem;
+    }
+
+    .widgets .card.is-wide .eq-actions-stack {
+      margin-top: 0;
     }
 
     .widgets .card.is-wide .eq-buttons {
-      margin-top: 8px !important;
+      margin-top: 0 !important;
     }
 
     .widgets .card.is-wide .eq-kmoni-col {
@@ -675,12 +724,120 @@
       background: rgba(33, 150, 243, 0.22);
     }
 
+    .eqh-map-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
     #eqh-map-container {
       width: 100%;
-      height: 360px;
+      height: 310px;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--border-color);
+    }
+
+    .eqh-selected-detail {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+
+    .eqh-detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .eqh-detail-title {
+      font-weight: bold;
+      font-size: 0.85rem;
+    }
+
+    .eqh-detail-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .eqh-focus-btn {
+      padding: 3px 9px;
+      border: none;
+      border-radius: 6px;
+      background: #2196f3;
+      color: #fff;
+      font-weight: bold;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .eqh-focus-btn:hover {
+      opacity: 0.9;
+    }
+
+    .eqh-points-toggle {
+      padding: 3px 9px;
+      border: none;
+      border-radius: 6px;
+      background: rgba(255, 170, 100, 0.55);
+      color: var(--text-color);
+      font-weight: bold;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .eqh-points-toggle:hover {
+      background: rgba(255, 170, 100, 0.95);
+    }
+
+    .eqh-points-list {
+      max-height: 92px;
+      overflow-y: auto;
+      background: var(--card-bg);
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin-top: 4px;
+      border: 1px solid var(--border-color);
+    }
+
+    .eqh-point-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 2px;
+      border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .eqh-point-item:last-child {
+      border-bottom: none;
+    }
+
+    .eqh-point-item:hover {
+      background: rgba(33, 150, 243, 0.14);
+    }
+
+    .eqh-list-card .ac-parent {
+      margin-top: 6px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+    }
+
+    .eqh-list-card .ac-child {
+      margin-top: 5px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      max-height: 150px;
+      overflow-y: auto;
     }
 
     html[data-theme="dark"] #eqh-map-container .leaflet-tile-pane,
@@ -4574,7 +4731,10 @@
         <button type="button" id="eqh-search-btn" class="eqh-btn">検索</button>
       </div>
       <div class="eqh-main-grid">
-        <div id="eqh-map-container"></div>
+        <div class="eqh-map-col">
+          <div id="eqh-map-container"></div>
+          <div id="eqh-selected-detail" class="eqh-selected-detail" style="display:none;"></div>
+        </div>
         <div id="eqh-list-panel">
           <div style="font-size:0.82rem; opacity:0.65; text-align:center; padding:16px 0;">地震データを読み込み中...</div>
         </div>
@@ -4853,9 +5013,12 @@
             <ul id="result">
               <li class="loading">取得中…</li>
             </ul>
-            <div class="eq-buttons" style="display:flex; gap:0.5rem; margin-top:0.6rem;">
-              <button id="eq-load-more">もっと見る</button>
-              <button id="eq-close-all" style="display:none;">閉じる</button>
+            <div class="eq-actions-stack">
+              <button type="button" id="eq-open-history-btn" class="eq-history-launch-btn">🕒 歴代の地震を表示</button>
+              <div class="eq-buttons">
+                <button id="eq-load-more">もっと見る</button>
+                <button id="eq-close-all" style="display:none;">閉じる</button>
+              </div>
             </div>
           </div>
           <div class="eq-kmoni-col">
@@ -8731,9 +8894,12 @@
       });
       mapRo.observe(mapEl);
 
-      // --- 歴代地震アーカイブモーダル（P2P地震情報データベース＋複数ページ取得＋時間スライダー） ---
+      // --- 歴代地震アーカイブモーダル（P2P地震情報データベース＋複数ページ取得＋時間スライダー＋個別フォーカス＆各地震度表示） ---
       const eqhModal = document.getElementById('eq-history-modal');
-      const eqhOpenBtn = document.getElementById('eq-map-more-btn');
+      const eqhOpenBtns = [
+        document.getElementById('eq-map-more-btn'),
+        document.getElementById('eq-open-history-btn')
+      ].filter(Boolean);
       const eqhCloseBtn = document.getElementById('close-eqh-modal');
       const eqhSinceInput = document.getElementById('eqh-since');
       const eqhUntilInput = document.getElementById('eqh-until');
@@ -8747,10 +8913,14 @@
       const eqhPlayBtn = document.getElementById('eqh-play-btn');
       const eqhPresetBtns = document.querySelectorAll('.eqh-preset-btn[data-days], .eqh-preset-btn[data-range]');
       const eqhListPanel = document.getElementById('eqh-list-panel');
+      const eqhSelectedDetail = document.getElementById('eqh-selected-detail');
 
       let eqhMap = null;
       let eqhMarkersLayer = null;
+      let eqhPointsLayer = null;
       let eqhRecords = []; // 古い順（昇順）にソートされた配列
+      let eqhSelectedIdx = -1;
+      let eqhMarkersByIdx = [];
       let eqhPlayTimer = null;
       let eqhNextOffset = 0;
       let eqhHasMore = false;
@@ -8777,6 +8947,7 @@
           minZoom: 4
         }).addTo(eqhMap);
         eqhMarkersLayer = L.layerGroup().addTo(eqhMap);
+        eqhPointsLayer = L.layerGroup().addTo(eqhMap);
       }
 
       function stopEqhPlay() {
@@ -8787,11 +8958,148 @@
         if (eqhPlayBtn) eqhPlayBtn.textContent = '▶ 再生';
       }
 
+      function focusEqhRecord(idx, shouldZoom = true, autoOpenPoints = false) {
+        if (idx < 0 || idx >= eqhRecords.length) return;
+        eqhSelectedIdx = idx;
+        const d = eqhRecords[idx];
+        const e = d.earthquake;
+        const h = e.hypocenter;
+        const points = Array.isArray(d.points) ? [...d.points].sort((a, b) => b.scale - a.scale) : [];
+        const scaleText = typeof sindo === 'function' ? sindo(e.maxScale) : String(e.maxScale);
+        const magStr = (h.magnitude !== undefined && h.magnitude >= 0) ? `M${h.magnitude.toFixed(1)}` : 'M不明';
+        const depthStr = (h.depth !== undefined && h.depth >= 0) ? `${h.depth}km` : '不明';
+        const timeStr = e.time ? e.time.substring(0, 16) : '不明';
+
+        // リスト内のアクティブ枠を更新
+        if (eqhListPanel) {
+          eqhListPanel.querySelectorAll('.eqh-list-card').forEach(el => {
+            el.classList.toggle('active', Number(el.dataset.recIdx) === idx);
+          });
+        }
+
+        // マップ上の観測点レイヤーをクリアし、選択した地震の各地震度をマップ上に反映
+        if (eqhPointsLayer) eqhPointsLayer.clearLayers();
+        const boundsLatLngs = [[h.latitude, h.longitude]];
+
+        points.forEach(pi => {
+          if (typeof pi.lat === 'number' && typeof pi.lon === 'number' && pi.lat > 0 && pi.lon > 0) {
+            boundsLatLngs.push([pi.lat, pi.lon]);
+            const pColor = eqScaleColor(pi.scale);
+            const pScale = typeof sindo === 'function' ? sindo(pi.scale) : String(pi.scale);
+            const pMarker = L.circleMarker([pi.lat, pi.lon], {
+              radius: 5,
+              fillColor: pColor,
+              color: '#111111',
+              weight: 1,
+              opacity: 0.95,
+              fillOpacity: 0.88
+            });
+            pMarker.bindTooltip(`<div class="eq-tooltip"><strong>${pi.pref} ${pi.addr || ''}</strong><br>震度: <strong>${pScale}</strong></div>`, {
+              direction: 'top',
+              offset: [0, -4],
+              opacity: 0.95
+            });
+            pMarker.addTo(eqhPointsLayer);
+          }
+        });
+
+        // 震源マーカーの強調＆ツールチップ表示
+        eqhMarkersByIdx.forEach((mk, i) => {
+          if (!mk || !eqhRecords[i]) return;
+          const recE = eqhRecords[i].earthquake;
+          const isSel = (i === idx);
+          mk.setRadius(eqScaleRadius(recE.maxScale) + (isSel ? 4 : 0));
+          mk.setStyle({
+            color: isSel ? '#ffffff' : '#222222',
+            weight: isSel ? 3 : 1,
+            fillOpacity: isSel ? 1 : 0.65
+          });
+          if (isSel) {
+            mk.bringToFront();
+            mk.openTooltip();
+          }
+        });
+
+        if (eqhMap && shouldZoom) {
+          if (boundsLatLngs.length > 1) {
+            eqhMap.fitBounds(boundsLatLngs, { padding: [36, 36], maxZoom: 8, animate: true });
+          } else {
+            eqhMap.setView([h.latitude, h.longitude], 7, { animate: true });
+          }
+        }
+
+        // マップ下の選択中地震＆「各地の震度を表示」文字UIを更新
+        if (eqhSelectedDetail) {
+          eqhSelectedDetail.style.display = 'block';
+          let pointsRowsHtml = '';
+          if (points.length === 0) {
+            pointsRowsHtml = '<div style="padding:4px 0; opacity:0.7;">各地の震度詳細データはありません。</div>';
+          } else {
+            points.forEach(pi => {
+              const scText = typeof sindo === 'function' ? sindo(pi.scale) : String(pi.scale);
+              const badgeClass = typeof scaleBadgeClass === 'function' ? scaleBadgeClass(pi.scale) : 'scale-1';
+              const hasCoord = (typeof pi.lat === 'number' && typeof pi.lon === 'number' && pi.lat > 0 && pi.lon > 0);
+              pointsRowsHtml += `
+                <div class="eqh-point-item" ${hasCoord ? `data-lat="${pi.lat}" data-lon="${pi.lon}"` : ''}>
+                  <span>${pi.pref} ${pi.addr || ''}</span>
+                  <span class="scale-badge ${badgeClass}">${scText}</span>
+                </div>`;
+            });
+          }
+
+          eqhSelectedDetail.innerHTML = `
+            <div class="eqh-detail-head">
+              <div class="eqh-detail-title">📍 ${h.name || '震源不明'}（最大震度 ${scaleText} / ${magStr} / 深さ ${depthStr}）</div>
+              <div class="eqh-detail-actions">
+                <button type="button" class="eqh-points-toggle" id="eqh-detail-points-btn">各地の震度を表示 (${points.length}件)</button>
+                <button type="button" class="eqh-focus-btn" id="eqh-detail-focus-btn">🎯 地図フォーカス</button>
+              </div>
+            </div>
+            <div style="font-size:0.74rem; opacity:0.78;">発生時刻: ${timeStr}</div>
+            <div id="eqh-detail-points-box" class="eqh-points-list" style="display:${autoOpenPoints ? 'block' : 'none'};">${pointsRowsHtml}</div>
+          `;
+
+          const toggleBtn = document.getElementById('eqh-detail-points-btn');
+          const pointsBox = document.getElementById('eqh-detail-points-box');
+          const focusBtn = document.getElementById('eqh-detail-focus-btn');
+
+          if (toggleBtn && pointsBox) {
+            toggleBtn.addEventListener('click', () => {
+              const isHidden = pointsBox.style.display === 'none';
+              pointsBox.style.display = isHidden ? 'block' : 'none';
+              if (isHidden) {
+                focusEqhRecord(idx, true, true);
+              }
+            });
+          }
+          if (focusBtn) {
+            focusBtn.addEventListener('click', () => {
+              focusEqhRecord(idx, true, pointsBox && pointsBox.style.display !== 'none');
+            });
+          }
+          if (pointsBox) {
+            pointsBox.querySelectorAll('.eqh-point-item[data-lat]').forEach(row => {
+              row.addEventListener('click', () => {
+                const plat = parseFloat(row.dataset.lat);
+                const plon = parseFloat(row.dataset.lon);
+                if (eqhMap && !isNaN(plat) && !isNaN(plon)) {
+                  eqhMap.setView([plat, plon], 9, { animate: true });
+                }
+              });
+            });
+          }
+        }
+      }
+
       function renderEqhAtSlider() {
         if (!eqhMarkersLayer) return;
         eqhMarkersLayer.clearLayers();
+        if (eqhPointsLayer) eqhPointsLayer.clearLayers();
+        eqhMarkersByIdx = [];
+
         if (eqhRecords.length === 0) {
           eqhTimeEl.textContent = 'データなし';
+          if (eqhSelectedDetail) eqhSelectedDetail.style.display = 'none';
           if (eqhListPanel) {
             eqhListPanel.innerHTML = '<div style="font-size:0.82rem; opacity:0.65; text-align:center; padding:16px 0;">該当する地震データがありません</div>';
           }
@@ -8799,11 +9107,10 @@
         }
 
         const idxLimit = Math.min(Math.max(0, parseInt(eqhSlider.value, 10) || 0), eqhRecords.length - 1);
+        eqhSelectedIdx = idxLimit;
         const targetRec = eqhRecords[idxLimit];
         eqhTimeEl.textContent = (targetRec.earthquake.time || '').substring(0, 16);
         eqhStatusEl.textContent = `表示中: ${idxLimit + 1} / ${eqhRecords.length} 件${eqhHasMore ? '（まだ続きあり）' : ''}`;
-
-        const markersByIdx = [];
 
         for (let i = 0; i <= idxLimit; i++) {
           const d = eqhRecords[i];
@@ -8834,8 +9141,12 @@
             </div>
           `, { direction: 'top', offset: [0, -6], opacity: 0.96 });
 
+          marker.on('click', () => {
+            focusEqhRecord(i, true, false);
+          });
+
           marker.addTo(eqhMarkersLayer);
-          markersByIdx[i] = marker;
+          eqhMarkersByIdx[i] = marker;
         }
 
         // 右側の地震カード一覧（新しい順に表示・軽量化のため最新200件を描画）
@@ -8854,9 +9165,26 @@
             const magStr = (h.magnitude !== undefined && h.magnitude >= 0) ? h.magnitude.toFixed(1) : '-';
             const depthStr = (h.depth !== undefined && h.depth >= 0) ? `${h.depth} km` : '-';
             const timeStr = e.time ? e.time.substring(0, 16) : '不明';
+            const points = Array.isArray(d.points) ? [...d.points].sort((a, b) => b.scale - a.scale) : [];
+
+            let cardPointsHtml = '';
+            if (points.length === 0) {
+              cardPointsHtml = '<div class="point-row">各地の詳細はありません。</div>';
+            } else {
+              points.forEach(pi => {
+                const scText = typeof sindo === 'function' ? sindo(pi.scale) : String(pi.scale);
+                const badgeClass = typeof scaleBadgeClass === 'function' ? scaleBadgeClass(pi.scale) : 'scale-1';
+                cardPointsHtml += `
+                  <div class="point-row" style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>${pi.pref} ${pi.addr || ''}</span>
+                    <span class="scale-badge ${badgeClass}">${scText}</span>
+                  </div>`;
+              });
+            }
 
             const item = document.createElement('div');
             item.className = `eq ${maxClass} eqh-list-card` + (isCurrent ? ' active' : '');
+            item.dataset.recIdx = String(i);
             item.innerHTML = `
               <div class="meta">
                 <strong>時刻:</strong> ${timeStr}<br>
@@ -8864,13 +9192,23 @@
                 <strong>マグニチュード:</strong> ${magStr} ／ <strong>最大震度:</strong> ${scaleText}<br>
                 <strong>深さ:</strong> ${depthStr}
               </div>
+              <div class="eqh-card-points-link" style="display:inline-block; margin-top:5px; padding:3px 8px; border-radius:5px; background:rgba(255,170,100,0.55); font-weight:bold; font-size:0.75rem; cursor:pointer;">各地の震度を表示</div>
+              <div class="eqh-card-points-body" style="display:none; margin-top:5px; padding:6px 8px; border-radius:6px; background:var(--card-bg); max-height:140px; overflow-y:auto;">${cardPointsHtml}</div>
             `;
+
+            const pLink = item.querySelector('.eqh-card-points-link');
+            const pBody = item.querySelector('.eqh-card-points-body');
+            if (pLink && pBody) {
+              pLink.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                const open = pBody.style.display === 'none';
+                pBody.style.display = open ? 'block' : 'none';
+                focusEqhRecord(i, true, open);
+              });
+            }
+
             item.addEventListener('click', () => {
-              if (eqhMap) {
-                eqhMap.panTo([h.latitude, h.longitude], { animate: true });
-                const mk = markersByIdx[i];
-                if (mk) mk.openTooltip();
-              }
+              focusEqhRecord(i, true, false);
             });
             frag.appendChild(item);
           }
@@ -8885,6 +9223,9 @@
           eqhListPanel.innerHTML = '';
           eqhListPanel.appendChild(frag);
         }
+
+        // スライダー位置の最新地震情報を詳細パネルにも反映（再生中は過度なズームを抑制）
+        focusEqhRecord(idxLimit, !eqhPlayTimer, false);
       }
 
       async function fetchEqHistory(append = false) {
@@ -8992,19 +9333,22 @@
         }
       }
 
-      if (eqhOpenBtn && eqhModal) {
-        eqhOpenBtn.addEventListener('click', () => {
-          eqhModal.style.display = 'flex';
-          initEqhMap();
-          setTimeout(() => eqhMap.invalidateSize(), 120);
+      if (eqhModal) {
+        eqhOpenBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            eqhModal.style.display = 'flex';
+            if (typeof window.resetAll === 'function') window.resetAll();
+            initEqhMap();
+            setTimeout(() => eqhMap.invalidateSize(), 120);
 
-          if (!eqhSinceInput.value) {
-            const now = new Date();
-            const past = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-            eqhUntilInput.value = fmtDateInput(now);
-            eqhSinceInput.value = fmtDateInput(past);
-            fetchEqHistory(false);
-          }
+            if (!eqhSinceInput.value) {
+              const now = new Date();
+              const past = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+              eqhUntilInput.value = fmtDateInput(now);
+              eqhSinceInput.value = fmtDateInput(past);
+              fetchEqHistory(false);
+            }
+          });
         });
       }
 
