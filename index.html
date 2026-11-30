@@ -7315,7 +7315,7 @@
   <!-- 共通RSS取得エンジン ＋ ニュース（カテゴリ切替） ＋ トレンド -->
   <script>
     async function fetchRssItems(rssUrl, maxItems = 10) {
-      const fetchWithTimeout = async (url, ms = 3500) => {
+      const fetchWithTimeout = async (url, ms = 2500) => {
         const controller = new AbortController();
         const id = setTimeout(() => controller.abort(), ms);
         try {
@@ -7388,39 +7388,15 @@
       it: 'https://news.yahoo.co.jp/rss/topics/it.xml',
       science: 'https://news.yahoo.co.jp/rss/topics/science.xml'
     };
-    const NEWS_SUPP_RSS = {
-      top: 'https://news.google.com/rss?hl=ja&gl=JP&ceid=JP:ja',
-      domestic: 'https://news.google.com/rss/search?q=%E5%9B%BD%E5%86%85+%E3%83%8B%E3%83%A5%E3%83%BC%E3%82%B9&hl=ja&gl=JP&ceid=JP:ja',
-      world: 'https://news.google.com/rss/search?q=%E5%9B%BD%E9%9A%9B+%E6%B5%B7%E5%A4%96+%E3%83%8B%E3%83%A5%E3%83%BC%E3%82%B9&hl=ja&gl=JP&ceid=JP:ja',
-      business: 'https://news.google.com/rss/search?q=%E7%B5%8C%E6%B8%88+%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9&hl=ja&gl=JP&ceid=JP:ja',
-      entertainment: 'https://news.google.com/rss/search?q=%E3%82%A8%E3%83%B3%E3%82%BF%E3%83%A1+%E8%8A%B8%E8%83%BD&hl=ja&gl=JP&ceid=JP:ja',
-      sports: 'https://news.google.com/rss/search?q=%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%84+%E3%83%8B%E3%83%A5%E3%83%BC%E3%82%B9&hl=ja&gl=JP&ceid=JP:ja',
-      it: 'https://news.google.com/rss/search?q=IT+%E3%83%86%E3%82%AF%E3%83%8E%E3%83%AD%E3%82%B8%E3%83%BC&hl=ja&gl=JP&ceid=JP:ja',
-      science: 'https://news.google.com/rss/search?q=%E7%A7%91%E5%AD%A6+%E5%AE%87%E5%AE%99&hl=ja&gl=JP&ceid=JP:ja'
-    };
     let currentNewsCat = 'top';
     const newsMemoryCache = {};
-
-    function mergeNewsItems(primary, extra, targetCount) {
-      const merged = [...primary];
-      const seen = new Set(merged.map(i => i.title.slice(0, 12)));
-      for (const ex of extra) {
-        if (merged.length >= targetCount) break;
-        const cleanTitle = ex.title.replace(/\s*-\s*[^-]+$/, '').trim();
-        if (!seen.has(cleanTitle.slice(0, 12))) {
-          seen.add(cleanTitle.slice(0, 12));
-          merged.push({ title: cleanTitle, link: ex.link });
-        }
-      }
-      return merged.slice(0, targetCount);
-    }
 
     async function fetchNews(cat = currentNewsCat) {
       currentNewsCat = cat;
       const newsCardEl = document.getElementById('news-card');
       if (newsCardEl) newsCardEl.setAttribute('data-cat', cat);
       const container = document.getElementById('news-list');
-      const STORAGE_KEY = `portalNewsCacheV4_${cat}`;
+      const STORAGE_KEY = `portalNewsCacheV5_${cat}`;
       const rssUrl = NEWS_CATEGORIES[cat] || NEWS_CATEGORIES.top;
       const TARGET_NEWS_COUNT = 12;
 
@@ -7445,16 +7421,10 @@
       }
 
       try {
-        // メインRSSと補完RSSを並列取得して待ち時間を短縮
-        const mainPromise = fetchRssItems(rssUrl, TARGET_NEWS_COUNT);
-        const suppPromise = NEWS_SUPP_RSS[cat]
-          ? fetchRssItems(NEWS_SUPP_RSS[cat], TARGET_NEWS_COUNT).catch(() => [])
-          : Promise.resolve([]);
-
-        const [mainItems, suppItems] = await Promise.all([mainPromise, suppPromise]);
+        // メインRSS（Yahoo!ニュース各カテゴリ）のみを高速取得（外部補完待ちをなくして体感速度を向上）
+        const items = (await fetchRssItems(rssUrl, TARGET_NEWS_COUNT)).slice(0, TARGET_NEWS_COUNT);
         if (currentNewsCat !== cat) return;
 
-        const items = mergeNewsItems(mainItems, suppItems, TARGET_NEWS_COUNT);
         newsMemoryCache[cat] = { ts: Date.now(), items };
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ timestamp: Date.now(), items }));
         renderNews(items, false);
@@ -9057,7 +9027,33 @@
         }
       }
 
-      function focusEqhRecord(idx, shouldZoom = true, autoOpenPoints = false) {
+      function setEqhMarkersVisibility(soloIdx = -1) {
+        if (!eqhMarkersLayer) return;
+        eqhMarkersByIdx.forEach((mk, i) => {
+          if (!mk || !eqhRecords[i]) return;
+          mk.closeTooltip();
+          const shouldShow = (soloIdx < 0) || (i === soloIdx);
+          const hasLayer = eqhMarkersLayer.hasLayer(mk);
+          if (shouldShow && !hasLayer) {
+            mk.addTo(eqhMarkersLayer);
+          } else if (!shouldShow && hasLayer) {
+            eqhMarkersLayer.removeLayer(mk);
+          }
+          if (shouldShow) {
+            const recE = eqhRecords[i].earthquake;
+            const isSel = (i === soloIdx);
+            mk.setRadius(eqScaleRadius(recE.maxScale) + (isSel ? 4 : 0));
+            mk.setStyle({
+              color: isSel ? '#ff1744' : '#222222',
+              weight: isSel ? 3 : 1,
+              fillOpacity: isSel ? 0.95 : 0.72
+            });
+            if (isSel) mk.bringToFront();
+          }
+        });
+      }
+
+      function focusEqhRecord(idx, shouldZoom = true, autoOpenPoints = false, soloMode = true) {
         if (idx < 0 || idx >= eqhRecords.length) return;
         eqhSelectedIdx = idx;
         const myFocusSeq = ++eqhFocusSeq;
@@ -9078,22 +9074,8 @@
           });
         }
 
-        // 震源マーカーの強調更新（ツールチップは強制オープンせずホバー時のみ表示して重なりを防止）
-        eqhMarkersByIdx.forEach((mk, i) => {
-          if (!mk || !eqhRecords[i]) return;
-          const recE = eqhRecords[i].earthquake;
-          const isSel = (i === idx);
-          mk.closeTooltip();
-          mk.setRadius(eqScaleRadius(recE.maxScale) + (isSel ? 4 : 0));
-          mk.setStyle({
-            color: isSel ? '#ff1744' : '#222222',
-            weight: isSel ? 3 : 1,
-            fillOpacity: isSel ? 1 : 0.45
-          });
-          if (isSel) {
-            mk.bringToFront();
-          }
-        });
+        // フォーカス中は他の地震マーカーを隠して選択中地震のみ表示
+        setEqhMarkersVisibility(soloMode ? idx : -1);
 
         // 該当地震の各地の震度を地図上に反映＆フォーカス
         plotShakePointsOnMap(points, [h.latitude, h.longitude], shouldZoom, myFocusSeq);
@@ -9122,11 +9104,19 @@
               <div class="eqh-detail-actions">
                 <button type="button" class="eqh-points-toggle" id="eqh-detail-points-btn">各地の震度を表示 (${points.length}件)</button>
                 <button type="button" class="eqh-focus-btn" id="eqh-detail-focus-btn">🎯 地図フォーカス</button>
+                <button type="button" class="eqh-preset-btn" id="eqh-show-all-pins-btn">${soloMode ? '全地震を表示' : 'この地震のみ'}</button>
               </div>
             </div>
-            <div style="font-size:0.74rem; opacity:0.78;">発生時刻: ${timeStr}（地図上の小丸＝観測地点の震度）</div>
+            <div style="font-size:0.74rem; opacity:0.78;">発生時刻: ${timeStr}（${soloMode ? '選択中の地震と各地の震度のみ表示中' : '範囲内の全地震を表示中'}）</div>
             <div id="eqh-detail-points-box" class="eqh-points-list" style="display:${autoOpenPoints ? 'block' : 'none'};">${pointsRowsHtml}</div>
           `;
+
+          const soloToggleBtn = document.getElementById('eqh-show-all-pins-btn');
+          if (soloToggleBtn) {
+            soloToggleBtn.addEventListener('click', () => {
+              focusEqhRecord(idx, !soloMode, pointsBox && pointsBox.style.display !== 'none', !soloMode);
+            });
+          }
 
           const toggleBtn = document.getElementById('eqh-detail-points-btn');
           const pointsBox = document.getElementById('eqh-detail-points-box');
@@ -9263,8 +9253,8 @@
           eqhListPanel.appendChild(frag);
         }
 
-        // スライダー位置の最新地震情報を地図＆詳細パネルに反映（再生中は過度なズームを抑制）
-        focusEqhRecord(idxLimit, !eqhPlayTimer, false);
+        // スライダー位置の最新地震情報を地図＆詳細パネルに反映（全体表示で他地震も確認可能）
+        focusEqhRecord(idxLimit, false, false, false);
       }
 
       async function fetchEqHistory(append = false) {
