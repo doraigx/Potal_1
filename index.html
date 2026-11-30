@@ -3659,6 +3659,179 @@
     .rl-ov-close { background: rgba(255, 255, 255, 0.22); }
 
 
+    /* --- マルチ検索カード --- */
+    .sh-engine-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .sh-engine-btn {
+      padding: 5px 2px;
+      border: none;
+      border-radius: 7px;
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-weight: bold;
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sh-engine-btn.active {
+      background: #2196f3;
+      color: #fff;
+    }
+    .sh-form-row {
+      display: flex;
+      gap: 6px;
+    }
+    .sh-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-size: 0.9rem;
+    }
+    .sh-go-btn {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #2196f3;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 0.88rem;
+    }
+    #search-hub-card .sh-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    #search-hub-card.is-measuring .sh-body {
+      flex: none;
+    }
+
+    /* --- パスワード生成カード --- */
+    .pw-out-box {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .pw-out-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-family: monospace;
+      font-size: 0.95rem;
+      font-weight: bold;
+    }
+    .pw-opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .pw-opt-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .pw-btn-row {
+      display: flex;
+      gap: 6px;
+    }
+    .pw-btn {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.86rem;
+      cursor: pointer;
+      color: #fff;
+    }
+    #passgen-card .pw-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #passgen-card.is-measuring .pw-wrap {
+      flex: none;
+    }
+
+    /* --- 電卓・割引計算カード --- */
+    .calc-input-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .calc-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-size: 0.92rem;
+    }
+    .calc-disc-row {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .calc-disc-btn {
+      flex: 1;
+      padding: 5px 2px;
+      border: none;
+      border-radius: 6px;
+      background: rgba(76, 175, 80, 0.2);
+      color: var(--text-color);
+      font-weight: bold;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .calc-disc-btn:hover {
+      background: rgba(76, 175, 80, 0.38);
+    }
+    .calc-result-box {
+      background: var(--bg-color);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      text-align: center;
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      word-break: break-all;
+    }
+    #calc-card .calc-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #calc-card.is-measuring .calc-wrap {
+      flex: none;
+    }
+
     /* --- Bento統一サイズ＆中身自動フィット（余白・見切れゼロ） --- */
     .widgets .card {
       display: flex !important;
@@ -4825,6 +4998,59 @@
       </div>
 
       <!-- ★新規：ランダム決定ルーレットカード -->
+      <!-- ★新規：マルチ検索カード -->
+      <div class="card" id="search-hub-card">
+        <h2>クイック検索</h2>
+        <div class="sh-body">
+          <div class="sh-engine-tabs" id="sh-engine-tabs">
+            <button type="button" class="sh-engine-btn active" data-engine="google">Google</button>
+            <button type="button" class="sh-engine-btn" data-engine="youtube">YouTube</button>
+            <button type="button" class="sh-engine-btn" data-engine="x">X</button>
+            <button type="button" class="sh-engine-btn" data-engine="wiki">Wiki</button>
+          </div>
+          <div class="sh-form-row">
+            <input type="text" id="sh-input" class="sh-input" placeholder="キーワードを入力...">
+            <button type="button" id="sh-go-btn" class="sh-go-btn">検索</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ★新規：パスワード生成カード -->
+      <div class="card" id="passgen-card">
+        <h2>パスワード生成</h2>
+        <div class="pw-wrap">
+          <div class="pw-out-box">
+            <input type="text" id="pw-output" class="pw-out-input" readonly value="">
+          </div>
+          <div class="pw-opt-row">
+            <label>長さ <select id="pw-length" class="eqh-select" style="padding:3px 6px;"><option value="8">8</option><option value="12" selected>12</option><option value="16">16</option><option value="20">20</option></select></label>
+            <label><input type="checkbox" id="pw-symbols" checked> 記号</label>
+          </div>
+          <div class="pw-btn-row">
+            <button type="button" id="pw-gen-btn" class="pw-btn" style="background:#2196f3;">再生成</button>
+            <button type="button" id="pw-copy-btn" class="pw-btn" style="background:#4caf50;">コピー</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ★新規：電卓・割引計算カード -->
+      <div class="card" id="calc-card">
+        <h2>電卓・割引計算</h2>
+        <div class="calc-wrap">
+          <div class="calc-input-row">
+            <input type="text" id="calc-input" class="calc-input" placeholder="式や金額 (例: 1200+850 / 3000)">
+            <button type="button" id="calc-eval-btn" class="rl-add-btn">計算</button>
+          </div>
+          <div class="calc-disc-row">
+            <button type="button" class="calc-disc-btn" data-rate="0.9">1割引</button>
+            <button type="button" class="calc-disc-btn" data-rate="0.8">2割引</button>
+            <button type="button" class="calc-disc-btn" data-rate="0.7">3割引</button>
+            <button type="button" class="calc-disc-btn" data-rate="0.5">半額</button>
+          </div>
+          <div id="calc-result" class="calc-result-box">数式または金額を入力</div>
+        </div>
+      </div>
+
       <div class="card" id="roulette-card">
         <h2>ランダム決定ルーレット</h2>
         <div class="rl-input-row">
@@ -6939,7 +7165,7 @@
   <!-- 共通RSS取得エンジン ＋ ニュース（カテゴリ切替） ＋ トレンド -->
   <script>
     async function fetchRssItems(rssUrl, maxItems = 10) {
-      const fetchWithTimeout = async (url, ms = 6000) => {
+      const fetchWithTimeout = async (url, ms = 3500) => {
         const controller = new AbortController();
         const id = setTimeout(() => controller.abort(), ms);
         try {
@@ -6987,10 +7213,9 @@
       };
 
       const routes = [
-        () => tryRss2Json(),
         () => tryXmlProxy(`https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}&t=${Date.now()}`),
-        () => tryXmlProxy(`https://corsproxy.io/?url=${encodeURIComponent(rssUrl)}`),
-        () => tryXmlProxy(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(rssUrl)}`)
+        () => tryXmlProxy(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(rssUrl)}`),
+        () => tryRss2Json()
       ];
 
       for (const route of routes) {
@@ -7024,44 +7249,68 @@
       science: 'https://news.google.com/rss/search?q=%E7%A7%91%E5%AD%A6+%E5%AE%87%E5%AE%99&hl=ja&gl=JP&ceid=JP:ja'
     };
     let currentNewsCat = 'top';
+    const newsMemoryCache = {};
+
+    function mergeNewsItems(primary, extra, targetCount) {
+      const merged = [...primary];
+      const seen = new Set(merged.map(i => i.title.slice(0, 12)));
+      for (const ex of extra) {
+        if (merged.length >= targetCount) break;
+        const cleanTitle = ex.title.replace(/\s*-\s*[^-]+$/, '').trim();
+        if (!seen.has(cleanTitle.slice(0, 12))) {
+          seen.add(cleanTitle.slice(0, 12));
+          merged.push({ title: cleanTitle, link: ex.link });
+        }
+      }
+      return merged.slice(0, targetCount);
+    }
 
     async function fetchNews(cat = currentNewsCat) {
       currentNewsCat = cat;
       const newsCardEl = document.getElementById('news-card');
       if (newsCardEl) newsCardEl.setAttribute('data-cat', cat);
       const container = document.getElementById('news-list');
-      const STORAGE_KEY = `portalNewsCacheV3_${cat}`;
+      const STORAGE_KEY = `portalNewsCacheV4_${cat}`;
       const rssUrl = NEWS_CATEGORIES[cat] || NEWS_CATEGORIES.top;
       const TARGET_NEWS_COUNT = 12;
 
-      container.innerHTML = '<li class="loading">ニュースを取得中…</li>';
+      // 1. メモリキャッシュがあれば即表示（通信待ち0ms）
+      if (newsMemoryCache[cat] && (Date.now() - newsMemoryCache[cat].ts < 5 * 60 * 1000)) {
+        renderNews(newsMemoryCache[cat].items, false);
+        return;
+      }
+
+      // 2. localStorageキャッシュがあれば先に即表示しつつ裏で最新化
+      let hasStale = false;
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && Array.isArray(saved.items) && saved.items.length > 0) {
+          renderNews(saved.items, false);
+          hasStale = true;
+        }
+      } catch (e) {}
+
+      if (!hasStale) {
+        container.innerHTML = '<li class="loading">ニュースを取得中…</li>';
+      }
 
       try {
-        let items = await fetchRssItems(rssUrl, TARGET_NEWS_COUNT);
-        // YahooトピックスRSSは通常8件までのため、12件に満たない分をGoogleニュースRSSで自動補完
-        if (items.length < TARGET_NEWS_COUNT && NEWS_SUPP_RSS[cat]) {
-          try {
-            const extra = await fetchRssItems(NEWS_SUPP_RSS[cat], TARGET_NEWS_COUNT);
-            const seen = new Set(items.map(i => i.title.slice(0, 12)));
-            for (const ex of extra) {
-              if (items.length >= TARGET_NEWS_COUNT) break;
-              const cleanTitle = ex.title.replace(/\s*-\s*[^-]+$/, '').trim();
-              if (!seen.has(cleanTitle.slice(0, 12))) {
-                seen.add(cleanTitle.slice(0, 12));
-                items.push({ title: cleanTitle, link: ex.link });
-              }
-            }
-          } catch (e) {}
-        }
+        // メインRSSと補完RSSを並列取得して待ち時間を短縮
+        const mainPromise = fetchRssItems(rssUrl, TARGET_NEWS_COUNT);
+        const suppPromise = NEWS_SUPP_RSS[cat]
+          ? fetchRssItems(NEWS_SUPP_RSS[cat], TARGET_NEWS_COUNT).catch(() => [])
+          : Promise.resolve([]);
+
+        const [mainItems, suppItems] = await Promise.all([mainPromise, suppPromise]);
+        if (currentNewsCat !== cat) return;
+
+        const items = mergeNewsItems(mainItems, suppItems, TARGET_NEWS_COUNT);
+        newsMemoryCache[cat] = { ts: Date.now(), items };
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ timestamp: Date.now(), items }));
         renderNews(items, false);
-        if (typeof window.resizeAllGridItems === 'function') window.resizeAllGridItems();
       } catch (err) {
-        const cached = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (cached && cached.items) {
-          renderNews(cached.items, true);
-          if (typeof window.resizeAllGridItems === 'function') window.resizeAllGridItems();
-        } else {
+        if (currentNewsCat !== cat) return;
+        if (!hasStale) {
           container.innerHTML = `<li class="error">ニュース取得に失敗しました。<br><button class="retry-btn" onclick="fetchNews('${cat}')">再試行</button></li>`;
         }
       }
@@ -7581,7 +7830,10 @@
         { id: 'campus-sites-card', icon: '🏫', label: '学内' },
         { id: 'qr-card', icon: '📷', label: 'QR生成' },
         { id: 'zipcode-card', icon: '📮', label: '郵便番号' },
-        { id: 'roulette-card', icon: '🎯', label: 'ルーレット' }
+        { id: 'roulette-card', icon: '🎯', label: 'ルーレット' },
+        { id: 'search-hub-card', icon: '🔍', label: '検索' },
+        { id: 'passgen-card', icon: '🔐', label: 'パス生成' },
+        { id: 'calc-card', icon: '🧮', label: '電卓' }
       ];
 
       const trigger = document.getElementById('circle-trigger-btn');
@@ -8814,6 +9066,115 @@
             if (eqhOrderSelect) eqhOrderSelect.value = '1';
           }
           fetchEqHistory(false);
+        });
+      });
+    })();
+  </script>
+
+  <!-- ★マルチ検索・パスワード生成・電卓ロジック -->
+  <script>
+    (function() {
+      // 1. マルチ検索
+      const ENGINES = {
+        google: q => `https://www.google.com/search?q=${encodeURIComponent(q)}`,
+        youtube: q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`,
+        x: q => `https://x.com/search?q=${encodeURIComponent(q)}`,
+        wiki: q => `https://ja.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(q)}`
+      };
+      let curEngine = 'google';
+      const shTabs = document.querySelectorAll('#sh-engine-tabs .sh-engine-btn');
+      const shInput = document.getElementById('sh-input');
+      const shGoBtn = document.getElementById('sh-go-btn');
+
+      shTabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          shTabs.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          curEngine = btn.dataset.engine || 'google';
+        });
+      });
+
+      function runSearch() {
+        const q = (shInput.value || '').trim();
+        if (!q) return;
+        const builder = ENGINES[curEngine] || ENGINES.google;
+        window.open(builder(q), '_blank', 'noopener,noreferrer');
+      }
+      if (shGoBtn) shGoBtn.addEventListener('click', runSearch);
+
+      // 2. パスワード生成
+      const pwOut = document.getElementById('pw-output');
+      const pwLen = document.getElementById('pw-length');
+      const pwSym = document.getElementById('pw-symbols');
+      const pwGenBtn = document.getElementById('pw-gen-btn');
+      const pwCopyBtn = document.getElementById('pw-copy-btn');
+
+      function genPassword() {
+        const len = parseInt(pwLen?.value || '12', 10);
+        const alpha = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const sym = '!@#$%&*+-=';
+        const pool = pwSym && pwSym.checked ? alpha + sym : alpha;
+        const arr = new Uint32Array(len);
+        crypto.getRandomValues(arr);
+        let res = '';
+        for (let i = 0; i < len; i++) {
+          res += pool[arr[i] % pool.length];
+        }
+        if (pwOut) pwOut.value = res;
+      }
+
+      if (pwGenBtn) pwGenBtn.addEventListener('click', genPassword);
+      if (pwLen) pwLen.addEventListener('change', genPassword);
+      if (pwSym) pwSym.addEventListener('change', genPassword);
+      if (pwCopyBtn) {
+        pwCopyBtn.addEventListener('click', () => {
+          if (!pwOut || !pwOut.value) return;
+          navigator.clipboard?.writeText(pwOut.value).then(() => {
+            pwCopyBtn.textContent = '完了!';
+            setTimeout(() => { pwCopyBtn.textContent = 'コピー'; }, 1100);
+          });
+        });
+      }
+      genPassword();
+
+      // 3. 電卓・割引計算
+      const calcInput = document.getElementById('calc-input');
+      const calcEvalBtn = document.getElementById('calc-eval-btn');
+      const calcResult = document.getElementById('calc-result');
+      const calcDiscBtns = document.querySelectorAll('#calc-card .calc-disc-btn');
+
+      function parseMathExpr(raw) {
+        const cleaned = (raw || '').replace(/[，,]/g, '').replace(/[×＊]/g, '*').replace(/[÷／]/g, '/').trim();
+        if (!cleaned || !/^[0-9+\-*/().\s]+$/.test(cleaned)) return null;
+        try {
+          const val = Function('"use strict"; return (' + cleaned + ')')();
+          return (typeof val === 'number' && isFinite(val)) ? val : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function evalCalc() {
+        const val = parseMathExpr(calcInput?.value || '');
+        if (val === null) {
+          if (calcResult) calcResult.textContent = '正しい数式を入力してください';
+          return;
+        }
+        const formatted = Number.isInteger(val) ? val.toLocaleString() : String(Number(val.toFixed(4)));
+        if (calcResult) calcResult.textContent = `= ${formatted}`;
+      }
+
+      if (calcEvalBtn) calcEvalBtn.addEventListener('click', evalCalc);
+      calcDiscBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = parseMathExpr(calcInput?.value || '');
+          const rate = parseFloat(btn.dataset.rate || '1');
+          if (val === null) {
+            if (calcResult) calcResult.textContent = '金額を入力してください';
+            return;
+          }
+          const discounted = Math.floor(val * rate);
+          if (calcResult) calcResult.textContent = `${btn.textContent}: ¥${discounted.toLocaleString()}`;
         });
       });
     })();
