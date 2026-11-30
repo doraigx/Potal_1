@@ -612,16 +612,21 @@
     /* --- 歴代地震アーカイブモーダル --- */
     #eq-history-modal .modal-content {
       width: 95%;
-      max-width: 1020px;
+      max-width: 1040px;
       max-height: 90vh;
-      padding: 16px 18px;
+      padding: 12px 14px;
+    }
+
+    #eq-history-modal .modal-header {
+      margin-bottom: 8px;
+      padding-bottom: 6px;
     }
 
     .eqh-main-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
-      gap: 12px;
-      margin-bottom: 10px;
+      grid-template-columns: minmax(0, 1.42fr) minmax(250px, 1fr);
+      gap: 10px;
+      margin-bottom: 8px;
       align-items: stretch;
     }
 
@@ -669,9 +674,9 @@
     .eqh-controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       font-size: 0.84rem;
     }
 
@@ -703,8 +708,8 @@
     .eqh-presets {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
-      margin-bottom: 8px;
+      gap: 4px;
+      margin-bottom: 6px;
     }
 
     .eqh-preset-btn {
@@ -5003,7 +5008,7 @@
             <div class="eq-actions-stack">
               <button type="button" id="eq-open-history-btn" class="eq-history-launch-btn">🕒 歴代の地震を表示</button>
               <div class="eq-buttons">
-                <button id="eq-load-more">もっと見る</button>
+                <button id="eq-load-more">さらに見る</button>
                 <button id="eq-close-all" style="display:none;">閉じる</button>
               </div>
             </div>
@@ -5040,7 +5045,7 @@
           <span><i class="eq-map-dot" style="background:#f44336;"></i>震度6</span>
           <span><i class="eq-map-dot" style="background:#6a1b9a;"></i>震度7</span>
         </div>
-        <button type="button" id="eq-map-more-btn" class="eq-map-more-btn">🕒 さらに見る（歴代地震・時間操作）</button>
+        
       </div>
 
       <div class="card" id="news-card">
@@ -9142,6 +9147,24 @@
                 const coords = await geocodeShakePoint(row.dataset.pref, row.dataset.addr);
                 if (eqhMap && coords) {
                   eqhMap.setView(coords, 9, { animate: true });
+                  // 該当観測点マーカーを探してツールチップ（ホバー状態）を開く
+                  if (eqhPointsLayer) {
+                    let bestMk = null;
+                    let bestDist = Infinity;
+                    eqhPointsLayer.eachLayer(layer => {
+                      if (typeof layer.getLatLng === 'function') {
+                        const ll = layer.getLatLng();
+                        const dist = Math.hypot(ll.lat - coords[0], ll.lng - coords[1]);
+                        if (dist < bestDist) {
+                          bestDist = dist;
+                          bestMk = layer;
+                        }
+                      }
+                    });
+                    if (bestMk && typeof bestMk.openTooltip === 'function') {
+                      setTimeout(() => bestMk.openTooltip(), 150);
+                    }
+                  }
                 }
               });
             });
