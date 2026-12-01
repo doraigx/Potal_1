@@ -6187,8 +6187,8 @@
       const rawSpan = Math.max(2, Math.ceil((totalH + ROW_GAP) / (ROW_HEIGHT + ROW_GAP)));
 
       if (!snapToModule) return rawSpan;
-      // 8スパンの倍数（8 / 16 / 24...）へスナップして横のラインを完全一致させる
-      return Math.max(8, Math.ceil(rawSpan / SNAP_UNIT) * SNAP_UNIT);
+      // 4スパン（68px）単位でスナップし、過剰な空き余白を減らしつつ整列ラインを揃える
+      return Math.max(6, Math.ceil(rawSpan / 4) * 4);
     }
 
     function loadGridPositions() {
@@ -6289,34 +6289,57 @@
         }
       }
 
-      // 未配置カード（または自動整列・順番編集保存時）を最も低い空き領域へ配置
+      // 未配置カード（または自動整列・順番編集保存時）を行順・左詰めで隙間なく配置
       const placedIds = new Set(placed.map(p => p.card.id));
+
+      function hasCollision(c, cSpan, r, sp) {
+        for (const p of placed) {
+          const hOverlap = c < p.col + p.colSpan && c + cSpan > p.col;
+          const vOverlap = r < p.row + p.span && r + sp > p.row;
+          if (hOverlap && vOverlap) return true;
+        }
+        return false;
+      }
+
       cards.forEach(card => {
         if (placedIds.has(card.id)) return;
         const colSpan = getEffectiveColSpan(card.id);
         const span = calcCardSpan(card);
         card.dataset.span = span;
 
-        let bestColIdx = 0;
-        let bestRow = Infinity;
-        for (let c = 0; c <= currentCols - colSpan; c++) {
-          let maxH = 1;
-          for (let k = 0; k < colSpan; k++) {
-            if (colHeights[c + k] > maxH) maxH = colHeights[c + k];
+        // 候補となる行（既存カードの上端・下端および1行目から順に探索）
+        const candidateRows = new Set([1]);
+        placed.forEach(p => {
+          candidateRows.add(p.row);
+          candidateRows.add(p.row + p.span);
+        });
+        const sortedRows = Array.from(candidateRows).sort((a, b) => a - b);
+
+        let chosenCol = 1;
+        let chosenRow = null;
+
+        for (const r of sortedRows) {
+          for (let c = 1; c <= currentCols - colSpan + 1; c++) {
+            if (!hasCollision(c, colSpan, r, span)) {
+              chosenCol = c;
+              chosenRow = r;
+              break;
+            }
           }
-          if (maxH < bestRow) {
-            bestRow = maxH;
-            bestColIdx = c;
-          }
+          if (chosenRow !== null) break;
         }
 
-        const col = bestColIdx + 1;
-        const row = bestRow;
-        placed.push({ card, col, colSpan, row, span });
-        for (let k = 0; k < colSpan; k++) {
-          colHeights[bestColIdx + k] = row + span;
+        if (chosenRow === null) {
+          const maxBottom = Math.max(1, ...colHeights);
+          chosenRow = maxBottom;
+          chosenCol = 1;
         }
-        gridPositions[card.id] = { col, row };
+
+        placed.push({ card, col: chosenCol, colSpan, row: chosenRow, span });
+        for (let k = 0; k < colSpan; k++) {
+          colHeights[chosenCol - 1 + k] = Math.max(colHeights[chosenCol - 1 + k], chosenRow + span);
+        }
+        gridPositions[card.id] = { col: chosenCol, row: chosenRow };
       });
 
       // DOMへ反映
@@ -6641,14 +6664,46 @@
     });
 
     let dragSrcEl = null;
+    let dragSwapTargetEl = null;
     let dragTargetCol = 1;
     let dragTargetRow = 1;
+
+    function findOverlappingCard(srcCard, targetCol, targetColSpan, targetRow, targetSpan) {
+      const others = Array.from(widgets.querySelectorAll(":scope > .card"))
+        .filter(c => c !== srcCard && c.style.display !== "none");
+
+      // まずポインタ位置直下のカードを優先チェック
+      for (const c of others) {
+        const p = gridPositions[c.id];
+        if (!p) continue;
+        const cCol = p.col || 1;
+        const cColSpan = parseInt(c.dataset.colSpan || "1", 10);
+        const cRow = p.row || 1;
+        const cSpan = parseInt(c.dataset.span || "8", 10);
+
+        const hOverlap = targetCol < cCol + cColSpan && targetCol + targetColSpan > cCol;
+        const vOverlap = targetRow < cRow + cSpan && targetRow + targetSpan > cRow;
+        if (hOverlap && vOverlap) {
+          return c;
+        }
+      }
+      return null;
+    }
+
+    function clearSwapHighlight() {
+      widgets.querySelectorAll(":scope > .card.swap-target").forEach(c => {
+        c.classList.remove("swap-target");
+        c.style.outline = "";
+      });
+      dragSwapTargetEl = null;
+    }
 
     widgets.addEventListener("dragstart", e => {
       if (!editMode) return;
       const card = e.target.closest(".card");
       if (!card) return;
       dragSrcEl = card;
+      dragSwapTargetEl = null;
       e.dataTransfer.effectAllowed = "move";
       card.style.opacity = "0.4";
     });
@@ -6660,25 +6715,61 @@
       const effColSpan = getEffectiveColSpan(dragSrcEl.id);
       const rect = widgets.getBoundingClientRect();
       const colWidth = (rect.width - COL_GAP * (currentCols - 1)) / currentCols;
+      const unitRowH = ROW_HEIGHT + ROW_GAP;
       const relX = e.clientX - rect.left;
       const relY = e.clientY - rect.top;
 
       dragTargetCol = Math.min(Math.max(1, Math.floor(relX / (colWidth + COL_GAP)) + 1), currentCols - effColSpan + 1);
-      dragTargetRow = Math.max(1, Math.floor(relY / (ROW_HEIGHT + ROW_GAP)) + 1);
+      dragTargetRow = Math.max(1, Math.floor(relY / unitRowH) + 1);
 
-      const span = parseInt(dragSrcEl.dataset.span || "6", 10);
+      const span = parseInt(dragSrcEl.dataset.span || "8", 10);
       dropPreview.style.gridColumn = `${dragTargetCol} / span ${effColSpan}`;
       dropPreview.style.gridRow = `${dragTargetRow} / span ${span}`;
       dropPreview.classList.add("active");
+
+      // ドロップ先（またはカーソル下のカード）と重なるか判定
+      const hoverCard = e.target.closest(".card");
+      const overlapped = (hoverCard && hoverCard !== dragSrcEl && hoverCard.style.display !== "none")
+        ? hoverCard
+        : findOverlappingCard(dragSrcEl, dragTargetCol, effColSpan, dragTargetRow, span);
+
+      clearSwapHighlight();
+      if (overlapped) {
+        dragSwapTargetEl = overlapped;
+        overlapped.classList.add("swap-target");
+        overlapped.style.outline = "3px solid #ff9800";
+      }
     });
 
     widgets.addEventListener("drop", e => {
       if (!editMode || !dragSrcEl) return;
       e.preventDefault();
+
       if (currentCols > 1) {
         layoutMode = "manual";
-        gridPositions[dragSrcEl.id] = { col: dragTargetCol, row: dragTargetRow };
+        const srcId = dragSrcEl.id;
+        const srcPos = gridPositions[srcId] || { col: 1, row: 1 };
+
+        const hoverCard = e.target.closest(".card");
+        const effColSpan = getEffectiveColSpan(srcId);
+        const span = parseInt(dragSrcEl.dataset.span || "8", 10);
+        const targetCard = dragSwapTargetEl || ((hoverCard && hoverCard !== dragSrcEl && hoverCard.style.display !== "none")
+          ? hoverCard
+          : findOverlappingCard(dragSrcEl, dragTargetCol, effColSpan, dragTargetRow, span));
+
+        if (targetCard && targetCard !== dragSrcEl) {
+          // 重なった相手カードと位置を置換（スワップ）
+          const dstId = targetCard.id;
+          const dstPos = gridPositions[dstId] || { col: dragTargetCol, row: dragTargetRow };
+          gridPositions[srcId] = { col: dstPos.col, row: dstPos.row };
+          gridPositions[dstId] = { col: srcPos.col, row: srcPos.row };
+        } else {
+          // 空きスペースへ移動
+          gridPositions[srcId] = { col: dragTargetCol, row: dragTargetRow };
+        }
       }
+
+      clearSwapHighlight();
       dropPreview.classList.remove("active");
       layoutGrid(false);
       saveGridPositions();
@@ -6687,6 +6778,7 @@
     widgets.addEventListener("dragend", () => {
       if (dragSrcEl) dragSrcEl.style.opacity = "1";
       dragSrcEl = null;
+      clearSwapHighlight();
       dropPreview.classList.remove("active");
     });
 
