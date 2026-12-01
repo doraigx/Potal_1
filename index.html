@@ -622,13 +622,7 @@
       padding-bottom: 6px;
     }
 
-    .eqh-main-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.42fr) minmax(250px, 1fr);
-      gap: 10px;
-      margin-bottom: 8px;
-      align-items: stretch;
-    }
+
 
     @media screen and (max-width: 768px) {
       .eqh-main-grid {
@@ -639,8 +633,28 @@
       }
     }
 
+    .eqh-main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.42fr) minmax(250px, 1fr);
+      gap: 10px;
+      margin-bottom: 8px;
+      align-items: stretch;
+      height: 392px;
+    }
+
+    @media screen and (max-width: 768px) {
+      .eqh-main-grid {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      #eqh-list-panel {
+        height: 240px !important;
+      }
+    }
+
     #eqh-list-panel {
-      height: 360px;
+      height: 100%;
+      max-height: 392px;
       overflow-y: auto;
       background: var(--bg-color);
       border: 1px solid var(--border-color);
@@ -731,13 +745,18 @@
     .eqh-map-col {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
+      height: 392px;
+      max-height: 392px;
+      overflow: hidden;
     }
 
     #eqh-map-container {
       width: 100%;
-      height: 310px;
+      flex: 1 1 auto;
+      min-height: 150px;
+      height: auto;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--border-color);
@@ -747,9 +766,12 @@
       background: var(--bg-color);
       border: 1px solid var(--border-color);
       border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.8rem;
-      line-height: 1.4;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      flex-shrink: 0;
+      max-height: 168px;
+      overflow-y: auto;
     }
 
     .eqh-detail-head {
@@ -803,11 +825,11 @@
     }
 
     .eqh-points-list {
-      max-height: 92px;
+      max-height: 78px;
       overflow-y: auto;
       background: var(--card-bg);
       border-radius: 6px;
-      padding: 4px 8px;
+      padding: 3px 8px;
       margin-top: 4px;
       border: 1px solid var(--border-color);
     }
