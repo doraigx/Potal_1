@@ -6187,8 +6187,8 @@
       const rawSpan = Math.max(2, Math.ceil((totalH + ROW_GAP) / (ROW_HEIGHT + ROW_GAP)));
 
       if (!snapToModule) return rawSpan;
-      // 4スパン（68px）単位でスナップし、過剰な空き余白を減らしつつ整列ラインを揃える
-      return Math.max(6, Math.ceil(rawSpan / 4) * 4);
+      // 8スパン（212px）単位でスナップし、同列・同段のカード高さとラインを揃える
+      return Math.max(8, Math.ceil(rawSpan / 8) * 8);
     }
 
     function loadGridPositions() {
@@ -6289,7 +6289,7 @@
         }
       }
 
-      // 未配置カード（または自動整列・順番編集保存時）を行順・左詰めで隙間なく配置
+      // 未配置カード（または自動整列・順番編集保存時）を 8スパン段（tier）単位で左詰め配置し高さを揃える
       const placedIds = new Set(placed.map(p => p.card.id));
 
       function hasCollision(c, cSpan, r, sp) {
@@ -6307,18 +6307,14 @@
         const span = calcCardSpan(card);
         card.dataset.span = span;
 
-        // 候補となる行（既存カードの上端・下端および1行目から順に探索）
-        const candidateRows = new Set([1]);
-        placed.forEach(p => {
-          candidateRows.add(p.row);
-          candidateRows.add(p.row + p.span);
-        });
-        const sortedRows = Array.from(candidateRows).sort((a, b) => a - b);
+        // 1, 9, 17, 25... の8スパン段（tier）単位で空きを探すことで横並びの高さを揃える
+        const maxBottom = Math.max(1, ...colHeights);
+        const maxTierRow = Math.max(1, Math.ceil((maxBottom + span) / 8) * 8 - 7);
 
         let chosenCol = 1;
         let chosenRow = null;
 
-        for (const r of sortedRows) {
+        for (let r = 1; r <= maxTierRow; r += 8) {
           for (let c = 1; c <= currentCols - colSpan + 1; c++) {
             if (!hasCollision(c, colSpan, r, span)) {
               chosenCol = c;
@@ -6330,8 +6326,7 @@
         }
 
         if (chosenRow === null) {
-          const maxBottom = Math.max(1, ...colHeights);
-          chosenRow = maxBottom;
+          chosenRow = maxTierRow;
           chosenCol = 1;
         }
 
