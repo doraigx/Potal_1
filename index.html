@@ -4277,7 +4277,12 @@
     }
 
     /* 日の出・日の入 / 為替 / 星座占い / おみくじ / あと何日？：余白を均等配分 */
-    #sun-card #sun-info,
+    #sun-card #sun-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: none;
+    }
     #kawase-card .card-inner,
     #horoscope-card .card-inner,
     #fortune-card .card-inner {
@@ -5930,6 +5935,11 @@
         return todoCount >= threshold ? 16 : 8;
       }
 
+      const compactSmallCards = ["sun-card", "horoscope-card", "fortune-card", "main-hub-card", "campus-sites-card"];
+      if (snapToModule && !card.classList.contains("is-wide") && compactSmallCards.includes(card.id)) {
+        return 8;
+      }
+
       card.classList.add("is-measuring");
       const inner = card.querySelector(":scope > .card-inner");
       const contentH = inner ? inner.getBoundingClientRect().height : card.scrollHeight;
@@ -6460,6 +6470,12 @@
         cardResizeObserver.observe(inner);
       });
       layoutGrid(false);
+    });
+
+    window.addEventListener("load", () => {
+      layoutGrid(false);
+      setTimeout(() => layoutGrid(false), 120);
+      setTimeout(() => layoutGrid(false), 500);
     });
 
     window.addEventListener("resize", () => {
