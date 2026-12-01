@@ -3504,7 +3504,7 @@
       border: 2px solid #1b1b1b;
       border-radius: 6px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-      overflow: hidden;
+      overflow: visible;
     }
 
     [data-theme="edo"] .widgets .card::before {
@@ -8029,12 +8029,12 @@
           nameInput.value = data.name || '';
           dateInput.value = data.date || '';
 
-          $settings.css({ display: 'block', visibility: 'hidden' });
+          $settings.stop(true, true).css({ display: 'block', visibility: 'visible' });
           refreshGrid();
-          $settings.css({ display: 'none', visibility: 'visible' });
-          $settings.slideDown(300);
+          setTimeout(refreshGrid, 80);
+          setTimeout(refreshGrid, 220);
         } else {
-          $settings.slideUp(300, function() {
+          $settings.stop(true, true).slideUp(200, function() {
             refreshGrid();
           });
         }
