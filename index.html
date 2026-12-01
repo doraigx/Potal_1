@@ -4283,6 +4283,39 @@
       flex-shrink: 0;
     }
 
+    [data-theme="wafuu"] #zipcode-card .zip-result-box {
+      min-height: 44px;
+      padding: 6px 10px;
+    }
+    [data-theme="wafuu"] #quicklinks-card .ql-list {
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    [data-theme="wafuu"] #quicklinks-card .ql-link-btn {
+      padding: 6px 10px;
+    }
+    /* 「あと何日？」2個分高さ(Mサイズ)内でカウント表示＋設定欄をバランス良く配置 */
+    #countdown-card .countdown-display {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin: 0.2rem 0;
+    }
+    #countdown-card .cnt-settings {
+      margin-top: 8px;
+      padding-top: 8px;
+    }
+    #countdown-card .cnt-input {
+      padding: 5px 8px;
+      margin-bottom: 5px;
+      font-size: 0.9rem;
+    }
+    #countdown-card .cnt-btn-primary {
+      padding: 6px;
+      font-size: 0.9rem;
+    }
+
     /* 簡易メモ帳：テキストエリアを枠いっぱいに自動伸縮 */
     #memo-card #simple-memo {
       flex: 1 1 auto !important;
@@ -6114,6 +6147,23 @@
     const SNAP_UNIT = 8; // S=8(212px), M=16(436px), L=24(660px) の完全整数倍（S×2=M×1 で段差ゼロ）
 
     function calcCardSpan(card, snapToModule = true) {
+      // 「あと何日？」はデフォルトで2個分の高さ(16スパン=Mサイズ)にし、その中で設定もそのまま表示できるようにする
+      if (snapToModule && card.id === "countdown-card") {
+        return 16;
+      }
+
+      // 郵便番号・住所検索は1列時は常にSサイズ(8スパン)で統一
+      if (snapToModule && card.id === "zipcode-card" && !card.classList.contains("is-wide")) {
+        return 8;
+      }
+
+      // お気に入りリンクは件数が少ないうちはSサイズ(8スパン)を維持（1列時4件以上・2列時7件以上でMサイズ）
+      if (snapToModule && card.id === "quicklinks-card") {
+        const linkCount = card.querySelectorAll(".ql-link-btn").length;
+        const threshold = card.classList.contains("is-wide") ? 7 : 4;
+        return linkCount >= threshold ? 16 : 8;
+      }
+
       // ToDoリストは1列時3件以上（2列ワイド時は5件以上）でMサイズ(16スパン)に繰り上げて固定（それ以上はスクロール）
       if (snapToModule && card.id === "todo-card") {
         const todoCount = card.querySelectorAll(".todo-item").length;
