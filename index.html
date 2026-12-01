@@ -2702,6 +2702,81 @@
       object-fit: contain;
     }
 
+    /* --- チュートリアルモーダル --- */
+    #tutorial-modal .modal-content {
+      width: 92%;
+      max-width: 480px;
+      padding: 18px 20px;
+    }
+
+    .tut-step-indicator {
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: var(--link-color);
+      margin-bottom: 4px;
+    }
+
+    .tut-step-title {
+      font-size: 1.08rem;
+      font-weight: bold;
+      margin: 0 0 8px;
+    }
+
+    .tut-step-body {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .tut-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tut-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(128, 128, 128, 0.35);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .tut-dot.active {
+      background: var(--link-color);
+      transform: scale(1.2);
+    }
+
+    .tut-nav-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tut-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.88rem;
+      cursor: pointer;
+      background: rgba(128, 128, 128, 0.22);
+      color: var(--text-color);
+    }
+
+    .tut-btn.primary {
+      background: #2196f3;
+      color: #fff;
+    }
+
     .modal-overlay {
       position: fixed;
       top: 0;
@@ -4543,6 +4618,10 @@
           </div>
 
           <div class="setting-item-column" style="border-bottom: none; margin-top: 10px; gap: 10px;">
+            <button id="open-tutorial-btn" type="button" style="background: #2196f3; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.85rem; width: 100%;">
+              📖 チュートリアルを見る
+            </button>
+
             <button id="logout-btn" style="background: #ff5722; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.85rem; width: 100%;">
               🚪 ログアウトする
             </button>
@@ -4724,6 +4803,24 @@
       }
     </script>
   </header>
+
+  <!-- ★チュートリアルモーダル -->
+  <div id="tutorial-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>📖 Portal_1 チュートリアル</h3>
+        <button id="close-tutorial-modal" class="close-btn">&times;</button>
+      </div>
+      <div id="tut-step-indicator" class="tut-step-indicator">STEP 1 / 5</div>
+      <h4 id="tut-step-title" class="tut-step-title"></h4>
+      <div id="tut-step-body" class="tut-step-body"></div>
+      <div id="tut-dots" class="tut-dots"></div>
+      <div class="tut-nav-row">
+        <button type="button" id="tut-prev-btn" class="tut-btn">← 前へ</button>
+        <button type="button" id="tut-next-btn" class="tut-btn primary">次へ →</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ★お気に入りリンク管理モーダル -->
   <div id="ql-modal" class="modal-overlay" style="display: none;">
@@ -9845,6 +9942,127 @@
           const discounted = Math.floor(val * rate);
           if (calcResult) calcResult.textContent = `${btn.textContent}: ¥${discounted.toLocaleString()}`;
         });
+      });
+    })();
+  </script>
+
+  <!-- ★チュートリアル ロジック -->
+  <script>
+    (function() {
+      const TUT_SEEN_KEY = 'portalTutorialSeenV1';
+      const TUT_STEPS = [
+        {
+          title: 'Portal_1 へようこそ',
+          body: '天気・ニュース・地震情報・タイマー・メモなど、日常でよく使う機能を1画面にまとめたパーソナルポータルです。画面右下の「編集モード」からカードの表示・配置をカスタマイズできます。'
+        },
+        {
+          title: 'カードの並び替え・2列表示・非表示',
+          body: '右下の「編集モード」を押すと、各カードに「↔ 2列」と「非表示」ボタンが表示されます。2列にすると横幅が広がり、強震モニタや為替グラフなどの横並びレイアウトが使えます。'
+        },
+        {
+          title: '地震情報・歴代地震マップ',
+          body: '「最新の地震情報」の「🕒 歴代の地震を表示」から、期間・最小震度・並び順を指定して過去の地震を検索できます。タイムライン再生や、各地の震度プロット・地域クリックでのフォーカスにも対応しています。'
+        },
+        {
+          title: 'テーマ切り替えと自動再読み込み',
+          body: 'ヘッダーの「🎨」ボタンから標準・ダーク・和風（畳）・江戸流などのテーマを選べます。テーマを変更するとページが再読み込みされ、配色とレイアウトが反映されます。'
+        },
+        {
+          title: 'スマホ向けホイール＆再表示',
+          body: 'スマホ表示では下部の「◎」ボタンをドラッグすることで、登録したカードへ素早くジャンプできます。このチュートリアルはヘッダーの「🔧（その他）」→「チュートリアルを見る」からいつでも開けます。'
+        }
+      ];
+
+      const modal = document.getElementById('tutorial-modal');
+      const closeBtn = document.getElementById('close-tutorial-modal');
+      const openBtn = document.getElementById('open-tutorial-btn');
+      const indicatorEl = document.getElementById('tut-step-indicator');
+      const titleEl = document.getElementById('tut-step-title');
+      const bodyEl = document.getElementById('tut-step-body');
+      const dotsEl = document.getElementById('tut-dots');
+      const prevBtn = document.getElementById('tut-prev-btn');
+      const nextBtn = document.getElementById('tut-next-btn');
+
+      let stepIdx = 0;
+
+      function renderDots() {
+        if (!dotsEl) return;
+        dotsEl.innerHTML = '';
+        TUT_STEPS.forEach((_, idx) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'tut-dot' + (idx === stepIdx ? ' active' : '');
+          dot.setAttribute('aria-label', `ステップ${idx + 1}`);
+          dot.onclick = () => {
+            stepIdx = idx;
+            renderStep();
+          };
+          dotsEl.appendChild(dot);
+        });
+      }
+
+      function renderStep() {
+        const cur = TUT_STEPS[stepIdx] || TUT_STEPS[0];
+        if (indicatorEl) indicatorEl.textContent = `STEP ${stepIdx + 1} / ${TUT_STEPS.length}`;
+        if (titleEl) titleEl.textContent = cur.title;
+        if (bodyEl) bodyEl.textContent = cur.body;
+        if (prevBtn) prevBtn.disabled = stepIdx === 0;
+        if (nextBtn) {
+          nextBtn.textContent = stepIdx === TUT_STEPS.length - 1 ? '完了 ✓' : '次へ →';
+        }
+        renderDots();
+      }
+
+      function openTutorial(startStep = 0) {
+        if (!modal) return;
+        stepIdx = Math.max(0, Math.min(TUT_STEPS.length - 1, startStep));
+        renderStep();
+        modal.style.display = 'flex';
+        if (typeof window.resetAll === 'function') window.resetAll();
+      }
+
+      function closeTutorial() {
+        if (!modal) return;
+        modal.style.display = 'none';
+        localStorage.setItem(TUT_SEEN_KEY, '1');
+      }
+
+      if (closeBtn) closeBtn.addEventListener('click', closeTutorial);
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeTutorial();
+        });
+      }
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          if (stepIdx > 0) {
+            stepIdx--;
+            renderStep();
+          }
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          if (stepIdx < TUT_STEPS.length - 1) {
+            stepIdx++;
+            renderStep();
+          } else {
+            closeTutorial();
+          }
+        });
+      }
+      if (openBtn) {
+        openBtn.addEventListener('click', () => {
+          const settingsModal = document.getElementById('settings-modal');
+          if (settingsModal) settingsModal.style.display = 'none';
+          openTutorial(0);
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        if (!localStorage.getItem(TUT_SEEN_KEY)) {
+          setTimeout(() => openTutorial(0), 300);
+        }
       });
     })();
   </script>
