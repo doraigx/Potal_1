@@ -2871,6 +2871,95 @@
       display: none !important;
     }
 
+    /* --- UIカラーのテーマ連動統一 --- */
+    .widgets .card h2 {
+      border-bottom-color: var(--border-color);
+    }
+
+    .weather-select,
+    .todo-input,
+    .qr-input,
+    .zip-input,
+    .rl-input,
+    .sh-input,
+    .calc-input,
+    .pomo-custom-input,
+    .cnt-input,
+    .ql-input,
+    .currency-input,
+    #from,
+    #to,
+    #zodiac-select,
+    #simple-memo {
+      border-color: var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+    }
+
+    .weather-geo-btn,
+    .pomo-set-btn,
+    .qr-btn.sub,
+    .zip-copy-btn,
+    .cal-today-btn,
+    .calendar-nav button,
+    .eq-history-launch-btn {
+      background: color-mix(in srgb, var(--link-color) 20%, transparent);
+      color: var(--text-color);
+    }
+
+    .weather-geo-btn:hover,
+    .pomo-set-btn:hover,
+    .qr-btn.sub:hover,
+    .zip-copy-btn:hover,
+    .cal-today-btn:hover,
+    .calendar-nav button:hover,
+    .eq-history-launch-btn:hover {
+      background: color-mix(in srgb, var(--link-color) 34%, transparent);
+    }
+
+    .todo-add-btn,
+    .rl-add-btn,
+    .sh-go-btn,
+    .eqh-btn,
+    .eqh-focus-btn,
+    .retry-btn {
+      background: var(--link-color);
+      color: #ffffff;
+    }
+
+    .pomo-mode-btn.active,
+    .rl-start-btn {
+      background: var(--main-color);
+      color: #ffffff;
+    }
+
+    .pomo-start,
+    .ql-save-btn,
+    .cnt-btn-primary,
+    .pw-btn[style*="background:#4caf50"] {
+      background: var(--main-color) !important;
+      color: #ffffff !important;
+    }
+
+    .pw-btn[style*="background:#2196f3"] {
+      background: var(--link-color) !important;
+      color: #ffffff !important;
+    }
+
+    .calc-disc-btn {
+      background: color-mix(in srgb, var(--main-color) 18%, transparent);
+      color: var(--text-color);
+    }
+
+    .calc-disc-btn:hover {
+      background: color-mix(in srgb, var(--main-color) 32%, transparent);
+    }
+
+    #main-hub-card .main-hub-open-btn {
+      background: linear-gradient(135deg, var(--link-color), var(--main-color));
+      color: #ffffff;
+    }
+
     .card {
       font-size: var(--base-font-size);
     }
@@ -7139,7 +7228,7 @@
               <span class="sun-bar-dot" style="left:${pct.toFixed(1)}%;">${dotIcon}</span>
             </div>
             <div class="sun-meta-foot">
-              <span> ${name}</span>
+              <span>📍 ${String(name || '').replace(/^📍+\s*/, '')}</span>
               <span>昼の長さ ${dayH}時間${dayM}分</span>
             </div>
           </div>
