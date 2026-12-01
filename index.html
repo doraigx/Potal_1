@@ -4695,22 +4695,21 @@
         }
 
         document.querySelectorAll(".theme-preset-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", async () => {
             const preset = btn.dataset.preset;
             document.documentElement.style.removeProperty("--header-gradient");
             localStorage.removeItem(STORAGE_KEY_COLOR);
             applyTheme(preset);
             localStorage.setItem("theme", preset);
-            if (typeof window.resizeAllGridItems === "function") {
-              setTimeout(() => window.resizeAllGridItems(), 40);
-              setTimeout(() => window.resizeAllGridItems(), 220);
-            }
-            if (typeof updateFxTrendChart === "function") {
-              setTimeout(() => updateFxTrendChart(), 80);
-            }
             if (typeof window.saveWidgetDataToCloud === "function") {
-              window.saveWidgetDataToCloud();
+              try {
+                await Promise.race([
+                  window.saveWidgetDataToCloud(),
+                  new Promise(r => setTimeout(r, 400))
+                ]);
+              } catch (e) {}
             }
+            window.location.reload();
           });
         });
       })();
@@ -9207,8 +9206,15 @@
           return;
         }
 
-        // 上位最大45地点まで並列ジオコーディングして地図に描画（API負荷を抑えつつ高速表示）
-        const targetPoints = points.slice(0, 45);
+        // 震度4以下（震度1〜3など）も含め、各震度階層からバランスよく抽出しつつ最大220地点まで地図に描画
+        let targetPoints = points;
+        if (points.length > 220) {
+          const highOrMid = points.filter(p => Number(p.scale) >= 40);
+          const lowScale = points.filter(p => Number(p.scale) < 40);
+          const keepHigh = highOrMid.slice(0, 120);
+          const keepLow = lowScale.slice(0, Math.max(40, 220 - keepHigh.length));
+          targetPoints = [...keepHigh, ...keepLow];
+        }
         const resolvedList = await Promise.all(
           targetPoints.map(async (pi) => {
             if (typeof pi.lat === 'number' && typeof pi.lon === 'number' && pi.lat > 0 && pi.lon > 0) {
@@ -9221,9 +9227,12 @@
 
         if (seqId !== eqhFocusSeq) return;
 
+        // 震度1→2→3→4→5...の順に描画することで、震度4以下も埋もれず視認できるようにする
+        const sortedForMap = [...resolvedList].sort((a, b) => Number(a.pi.scale) - Number(b.pi.scale));
+
         // 同一座標が重なる場合はわずかにずらして見やすくする
         const usedCoordCount = new Map();
-        resolvedList.forEach(({ pi, coords }) => {
+        sortedForMap.forEach(({ pi, coords }) => {
           if (!coords) return;
           const cKey = `${coords[0].toFixed(3)}_${coords[1].toFixed(3)}`;
           const dup = usedCoordCount.get(cKey) || 0;
@@ -9333,11 +9342,12 @@
             });
           }
 
+          const under4Count = points.filter(p => Number(p.scale) <= 40).length;
           eqhSelectedDetail.innerHTML = `
             <div class="eqh-detail-head">
               <div class="eqh-detail-title">📍 ${h.name || '震源不明'}（最大震度 ${scaleText} / ${magStr} / 深さ ${depthStr}）</div>
               <div class="eqh-detail-actions">
-                <button type="button" class="eqh-points-toggle" id="eqh-detail-points-btn">各地の震度を表示 (${points.length}件)</button>
+                <button type="button" class="eqh-points-toggle" id="eqh-detail-points-btn">各地の震度を表示 (${points.length}件 / 震度4以下${under4Count}件)</button>
                 <button type="button" class="eqh-focus-btn" id="eqh-detail-focus-btn">🎯 地図フォーカス</button>
                 <button type="button" class="eqh-preset-btn" id="eqh-show-all-pins-btn">${soloMode ? '全地震を表示' : 'この地震のみ'}</button>
               </div>
