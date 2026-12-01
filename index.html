@@ -2997,15 +2997,37 @@
     .fx-main-col {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: center;
+      gap: 12px;
       min-width: 0;
+    }
+
+    #kawase-card.is-wide .fx-ticker {
+      margin-bottom: 0;
+      gap: 8px;
+    }
+
+    #kawase-card.is-wide .fx-chip {
+      padding: 9px 6px;
+    }
+
+    #kawase-card.is-wide .currency-converter {
+      margin-top: 0;
+    }
+
+    #kawase-card.is-wide .currency-result {
+      margin-top: 0;
+      padding: 8px 10px;
+      background: var(--bg-color);
+      border-radius: 8px;
+      font-size: 0.96rem;
     }
 
     .fx-chart-col {
       background: var(--bg-color);
       border: 1px solid var(--border-color);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       min-width: 0;
@@ -4657,6 +4679,13 @@
             localStorage.removeItem(STORAGE_KEY_COLOR);
             applyTheme(preset);
             localStorage.setItem("theme", preset);
+            if (typeof window.resizeAllGridItems === "function") {
+              setTimeout(() => window.resizeAllGridItems(), 40);
+              setTimeout(() => window.resizeAllGridItems(), 220);
+            }
+            if (typeof updateFxTrendChart === "function") {
+              setTimeout(() => updateFxTrendChart(), 80);
+            }
             if (typeof window.saveWidgetDataToCloud === "function") {
               window.saveWidgetDataToCloud();
             }
@@ -5887,7 +5916,7 @@
       const padV = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
       card.classList.remove("is-measuring");
 
-      const totalH = Math.ceil(contentH + padV + 2);
+      const totalH = Math.ceil(contentH + padV + 4);
       const rawSpan = Math.max(2, Math.ceil((totalH + ROW_GAP) / (ROW_HEIGHT + ROW_GAP)));
 
       if (!snapToModule) return rawSpan;
